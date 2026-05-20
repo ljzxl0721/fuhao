@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signa Data Editor</title>
+    <style>
+        :root {
+            --bg: #0A0A0A;
+            --bg2: #111111;
+            --red: #8B1A1A;
+            --red-bright: #C62828;
+            --red-glow: rgba(139, 26, 26, 0.3);
+            --text: #CCCCCC;
+            --text-dim: #666666;
+            --border: #1A1A1A;
+            --font: "Helvetica Neue", Helvetica, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 32px;
+            border-bottom: 2px solid var(--red);
+            background: var(--bg2);
+        }
+
+        .header h1 {
+            font-size: 1.2rem;
+            font-weight: 900;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: var(--red-bright);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 8px 20px;
+            background: transparent;
+            color: var(--text);
+            border: 2px solid var(--border);
+            border-radius: 0;
+            font-family: var(--font);
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn:hover {
+            border-color: var(--red-bright);
+            color: var(--red-bright);
+        }
+
+        .btn-primary {
+            background: var(--red);
+            border-color: var(--red);
+            color: #FFF;
+        }
+
+        .btn-primary:hover {
+            background: var(--red-bright);
+            border-color: var(--red-bright);
+        }
+
+        .btn-danger {
+            border-color: #333;
+            color: #555;
+        }
+
+        .btn-danger:hover {
+            border-color: #C62828;
+            color: #C62828;
+            background: rgba(198, 40, 40, 0.1);
+        }
+
+        /* Main Layout */
+        .main {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Left: Entry List */
+        .entry-list {
+            width: 280px;
+            min-width: 280px;
+            background: var(--bg2);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .entry-list-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.7rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+
+        .entry-list-body {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .entry-item {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.1s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .entry-item:hover {
+            background: rgba(139, 26, 26, 0.08);
+        }
+
+        .entry-item.active {
+            background: rgba(139, 26, 26, 0.15);
+            border-left: 3px solid var(--red-bright);
+            padding-left: 17px;
+        }
+
+        .entry-item-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .entry-item-id {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+        }
+
+        .entry-item-delete {
+            background: none;
+            border: none;
+            color: #333;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 4px;
+            transition: color 0.15s;
+        }
+
+        .entry-item-delete:hover {
+            color: var(--red-bright);
+        }
+
+        .entry-item-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        /* Right: Editor */
+        .editor {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .editor-empty {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+            font-size: 0.85rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .editor-form {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .editor-form.visible {
+            display: flex;
+        }
+
+        .form-row {
+            padding: 16px 32px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .form-row-flex {
+            display: flex;
+            gap: 20px;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-field.flex-1 { flex: 1; }
+
+        .form-label {
+            font-size: 0.7rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+
+        .form-input {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 0;
+            color: var(--text);
+            font-family: var(--font);
+            font-size: 0.9rem;
+            padding: 10px 14px;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .form-input:focus {
+            border-color: var(--red);
+        }
+
+        .form-input::placeholder {
+            color: #333;
+            letter-spacing: 1px;
+        }
+
+        textarea.form-input {
+            flex: 1;
+            resize: none;
+            min-height: 200px;
+            line-height: 1.7;
+        }
+
+        .links-editor {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .link-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(139, 26, 26, 0.15);
+            border: 1px solid var(--red);
+            color: var(--red-bright);
+            padding: 5px 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .link-tag-remove {
+            background: none;
+            border: none;
+            color: var(--red-bright);
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 0;
+            line-height: 1;
+            opacity: 0.6;
+            transition: opacity 0.1s;
+        }
+
+        .link-tag-remove:hover { opacity: 1; }
+
+        .link-add-input {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 0;
+            color: var(--text);
+            font-family: var(--font);
+            font-size: 0.8rem;
+            padding: 5px 10px;
+            outline: none;
+            width: 120px;
+            transition: border-color 0.15s;
+        }
+
+        .link-add-input:focus { border-color: var(--red); }
+
+        .link-add-btn {
+            background: var(--red);
+            border: none;
+            color: #FFF;
+            padding: 5px 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .link-add-btn:hover { background: var(--red-bright); }
+
+        /* Content area */
+        .form-row-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding: 16px 32px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .form-row-content textarea {
+            flex: 1;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: #222; border-radius: 0; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--red); }
+
+        /* Export Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 100;
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.2s;
+        }
+
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+
+        .modal {
+            width: 90%; max-width: 700px; max-height: 80vh;
+            background: var(--bg2);
+            border: 2px solid var(--red);
+            display: flex; flex-direction: column;
+        }
+
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-header h2 {
+            font-size: 0.9rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--red-bright);
+        }
+
+        .modal-close {
+            background: none; border: 1px solid #333;
+            color: #666; font-size: 1rem; cursor: pointer;
+            width: 32px; height: 32px;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.15s;
+        }
+
+        .modal-close:hover { background: var(--red); color: #FFF; border-color: var(--red); }
+
+        .modal-body {
+            flex: 1; overflow: auto; padding: 20px 24px;
+        }
+
+        .modal-body pre {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 20px;
+            color: var(--text);
+            font-family: "Consolas", "Courier New", monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 30px; left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--bg2); color: var(--red-bright);
+            padding: 10px 24px; border: 2px solid var(--red);
+            font-weight: 900; letter-spacing: 2px; text-transform: uppercase;
+            font-size: 0.75rem;
+            opacity: 0; pointer-events: none;
+            transition: all 0.2s ease;
+            z-index: 200;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* Hint text */
+        .hint {
+            font-size: 0.7rem;
+            color: #444;
+            margin-top: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        /* Import file */
+        .import-input { display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <h1>SIGNA DATA EDITOR</h1>
+        <div class="header-actions">
+            <button class="btn" onclick="importData()">IMPORT</button>
+            <button class="btn" onclick="exportData()">EXPORT</button>
+            <button class="btn btn-primary" onclick="addEntry()">+ NEW</button>
+            <input type="file" id="import-file" class="import-input" accept=".json" onchange="handleImport(event)">
+        </div>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+        <!-- Left: Entry List -->
+        <div class="entry-list">
+            <div class="entry-list-header">ENTRIES</div>
+            <div class="entry-list-body" id="entry-list-body"></div>
+        </div>
+
+        <!-- Right: Editor -->
+        <div class="editor">
+            <div class="editor-empty" id="editor-empty">SELECT OR CREATE AN ENTRY</div>
+            <div class="editor-form" id="editor-form">
+                <div class="form-row form-row-flex">
+                    <div class="form-field flex-1">
+                        <label class="form-label">ID</label>
+                        <input type="text" class="form-input" id="field-id" placeholder="Unique identifier (english, lowercase)">
+                        <div class="hint">Used for links, e.g. "madness"</div>
+                    </div>
+                    <div class="form-field flex-1">
+                        <label class="form-label">TITLE</label>
+                        <input type="text" class="form-input" id="field-title" placeholder="Display title">
+                        <div class="hint">Shown on the graph node</div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-field">
+                        <label class="form-label">LINKS</label>
+                        <div class="links-editor" id="links-editor">
+                            <!-- Tags rendered here -->
+                        </div>
+                        <div class="hint">IDs of connected entries</div>
+                    </div>
+                </div>
+
+                <div class="form-row-content">
+                    <div class="form-field" style="flex:1;display:flex;flex-direction:column;">
+                        <label class="form-label">CONTENT (MARKDOWN)</label>
+                        <textarea class="form-input" id="field-content" placeholder="# Title\n\nWrite content here...\n\n## Section\n- Point one\n- Point two\n\n> A quote"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div class="modal-overlay" id="export-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>EXPORT DATA</h2>
+                <button class="modal-close" onclick="closeModal()">X</button>
+            </div>
+            <div class="modal-body">
+                <pre id="export-output"></pre>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="downloadJSON()">DOWNLOAD .JSON</button>
+                <button class="btn btn-primary" onclick="copyJSON()">COPY</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ========================================
+        // Data Store
+        // ========================================
+        let entries = [];
+        let activeIndex = -1;
+
+        const STORAGE_KEY = 'signa-editor-data';
+
+        function load() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) entries = JSON.parse(saved);
+            } catch (e) { entries = []; }
+        }
+
+        function save() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+        }
+
+        // ========================================
+        // Rendering
+        // ========================================
+        function renderList() {
+            const container = document.getElementById('entry-list-body');
+            container.innerHTML = '';
+
+            entries.forEach((entry, i) => {
+                const item = document.createElement('div');
+                item.className = 'entry-item' + (i === activeIndex ? ' active' : '');
+                item.innerHTML = `
+                    <div class="entry-item-info">
+                        <div class="entry-item-title">${entry.title || 'Untitled'}</div>
+                        <div class="entry-item-id">${entry.id || 'no-id'}</div>
+                    </div>
+                    <button class="entry-item-delete" onclick="event.stopPropagation(); deleteEntry(${i})">X</button>
+                `;
+                item.addEventListener('click', () => selectEntry(i));
+                container.appendChild(item);
+            });
+        }
+
+        function renderEditor() {
+            const empty = document.getElementById('editor-empty');
+            const form = document.getElementById('editor-form');
+
+            if (activeIndex < 0 || activeIndex >= entries.length) {
+                empty.style.display = 'flex';
+                form.classList.remove('visible');
+                return;
+            }
+
+            empty.style.display = 'none';
+            form.classList.add('visible');
+
+            const entry = entries[activeIndex];
+            document.getElementById('field-id').value = entry.id || '';
+            document.getElementById('field-title').value = entry.title || '';
+            document.getElementById('field-content').value = entry.content || '';
+
+            renderLinks();
+        }
+
+        function renderLinks() {
+            const container = document.getElementById('links-editor');
+            container.innerHTML = '';
+
+            if (activeIndex < 0) return;
+            const entry = entries[activeIndex];
+            const links = entry.links || [];
+
+            links.forEach((link, i) => {
+                const tag = document.createElement('span');
+                tag.className = 'link-tag';
+                tag.innerHTML = `${link}<button class="link-tag-remove" onclick="removeLink(${i})">X</button>`;
+                container.appendChild(tag);
+            });
+
+            // Add input
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'link-add-input';
+            input.placeholder = 'link id';
+            input.id = 'link-add-input';
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') addLink();
+            });
+            container.appendChild(input);
+
+            const btn = document.createElement('button');
+            btn.className = 'link-add-btn';
+            btn.textContent = '+';
+            btn.onclick = addLink;
+            container.appendChild(btn);
+        }
+
+        // ========================================
+        // Actions
+        // ========================================
+        function addEntry() {
+            entries.push({ id: '', title: '', content: '', links: [] });
+            activeIndex = entries.length - 1;
+            save();
+            renderList();
+            renderEditor();
+            document.getElementById('field-id').focus();
+        }
+
+        function selectEntry(i) {
+            syncCurrentEntry();
+            activeIndex = i;
+            renderList();
+            renderEditor();
+        }
+
+        function deleteEntry(i) {
+            entries.splice(i, 1);
+            if (activeIndex === i) activeIndex = -1;
+            else if (activeIndex > i) activeIndex--;
+            save();
+            renderList();
+            renderEditor();
+        }
+
+        function syncCurrentEntry() {
+            if (activeIndex < 0 || activeIndex >= entries.length) return;
+            entries[activeIndex].id = document.getElementById('field-id').value.trim();
+            entries[activeIndex].title = document.getElementById('field-title').value.trim();
+            entries[activeIndex].content = document.getElementById('field-content').value;
+        }
+
+        function addLink() {
+            if (activeIndex < 0) return;
+            const input = document.getElementById('link-add-input');
+            const val = input.value.trim();
+            if (!val) return;
+            if (!entries[activeIndex].links) entries[activeIndex].links = [];
+            if (!entries[activeIndex].links.includes(val)) {
+                entries[activeIndex].links.push(val);
+            }
+            input.value = '';
+            save();
+            renderLinks();
+        }
+
+        function removeLink(i) {
+            if (activeIndex < 0) return;
+            entries[activeIndex].links.splice(i, 1);
+            save();
+            renderLinks();
+        }
+
+        // Auto-save on input
+        document.getElementById('field-id').addEventListener('input', () => { syncCurrentEntry(); renderList(); save(); });
+        document.getElementById('field-title').addEventListener('input', () => { syncCurrentEntry(); renderList(); save(); });
+        document.getElementById('field-content').addEventListener('input', () => { syncCurrentEntry(); save(); });
+
+        // ========================================
+        // Export / Import
+        // ========================================
+        function exportData() {
+            syncCurrentEntry();
+            const json = JSON.stringify(entries, null, 4);
+            document.getElementById('export-output').textContent = json;
+            document.getElementById('export-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('export-modal').classList.remove('active');
+        }
+
+        function copyJSON() {
+            const text = document.getElementById('export-output').textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('COPIED TO CLIPBOARD');
+            }).catch(() => {
+                // Fallback
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast('COPIED TO CLIPBOARD');
+            });
+        }
+
+        function downloadJSON() {
+            syncCurrentEntry();
+            const json = JSON.stringify(entries, null, 4);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'data.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('DOWNLOADED data.json');
+        }
+
+        function importData() {
+            document.getElementById('import-file').click();
+        }
+
+        function handleImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data)) {
+                        entries = data;
+                        activeIndex = -1;
+                        save();
+                        renderList();
+                        renderEditor();
+                        showToast('IMPORTED ' + data.length + ' ENTRIES');
+                    } else {
+                        showToast('INVALID FORMAT: EXPECTED ARRAY');
+                    }
+                } catch (err) {
+                    showToast('PARSE ERROR');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // ========================================
+        // Toast
+        // ========================================
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // ========================================
+        // Init
+        // ========================================
+        load();
+        renderList();
+        renderEditor();
+    </script>
+</body>
+</html>

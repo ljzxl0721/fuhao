@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>符号</title>
+    <link rel="stylesheet" href="/fuhao/style.css">
+</head>
+<body>
+
+    <!-- Fog Atmosphere -->
+    <div id="fog-layer"></div>
+
+    <!-- Floating UI -->
+    <div id="ui-logo" class="floating-node" onclick="app.resetView()">YANZHI</div>
+
+    <div id="ui-search" class="floating-node">
+        <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" id="search-input" placeholder="search..." autocomplete="off">
+    </div>
+
+    <!-- Canvas -->
+    <canvas id="graph-canvas"></canvas>
+    <div id="loading-text" class="loader">breathing...</div>
+
+    <!-- Reader -->
+    <div id="article-reader">
+        <div class="reader-content">
+            <button class="close-btn" onclick="app.closeArticle()">&times;</button>
+            <div id="markdown-render-area" class="markdown-body"></div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script src="/fuhao/script.js" defer></script>
+</body>
+</html>
