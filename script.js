@@ -85,8 +85,14 @@ class GraphEngine {
         this.initRain();
         this.animate();
 
+        // 鼠标事件
         this.canvas.addEventListener('click', (e) => this.handleClick(e));
         this.canvas.addEventListener('mousemove', (e) => this.handleMouseMove(e));
+        
+        // 触摸事件支持
+        this.canvas.addEventListener('touchstart', (e) => this.handleTouchStart(e));
+        this.canvas.addEventListener('touchmove', (e) => this.handleTouchMove(e));
+        this.canvas.addEventListener('touchend', (e) => this.handleTouchEnd(e));
 
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) this.pause();
@@ -311,12 +317,13 @@ class GraphEngine {
             if (node.alpha < 0.05) return;
             ctx.globalAlpha = node.alpha;
 
-            const fontSize = 13;
+            // 移动端使用更小的字体
+            const fontSize = window.innerWidth <= 768 ? 11 : 13;
             const fontWeight = '300';
             ctx.font = `${fontWeight} ${fontSize}px "Helvetica Neue"`;
             const textWidth = ctx.measureText(node.title).width;
-            const padX = 20;
-            const padY = 12;
+            const padX = window.innerWidth <= 768 ? 15 : 20;
+            const padY = window.innerWidth <= 768 ? 10 : 12;
             const totalW = textWidth + padX * 2;
             const totalH = fontSize + padY * 2;
             const x = node.x - totalW / 2;
@@ -415,6 +422,38 @@ class GraphEngine {
                 node.hovered = false;
             }
         });
+    }
+    
+    // 触摸事件处理
+    handleTouchStart(e) {
+        e.preventDefault();
+        const rect = this.canvas.getBoundingClientRect();
+        const touch = e.touches[0];
+        const touchX = touch.clientX - rect.left;
+        const touchY = touch.clientY - rect.top;
+        
+        // 检查是否点击了节点
+        for (const node of this.nodes) {
+            if (node.alpha < 0.1) continue;
+            const hw = (node._w || 60) / 2;
+            const hh = (node._h || 30) / 2;
+            const inside = touchX >= node.x - hw && touchX <= node.x + hw &&
+                          touchY >= node.y - hh && touchY <= node.y + hh;
+            if (inside) {
+                this.onNodeClick(node);
+                break;
+            }
+        }
+    }
+    
+    handleTouchMove(e) {
+        e.preventDefault();
+        // 移动端处理触摸移动逻辑
+    }
+    
+    handleTouchEnd(e) {
+        e.preventDefault();
+        // 触摸结束处理
     }
 
     handleClick(e) {

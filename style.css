@@ -15,6 +15,12 @@
     --card-bg: rgba(28, 32, 40, 0.92);
     --border: rgba(74, 85, 104, 0.2);
     --font: "Helvetica Neue", Helvetica, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    
+    /* 移动端变量 */
+    --mobile-header-height: 60px;
+    --mobile-padding: 15px;
+    --mobile-font-size: 14px;
+    --mobile-node-size: 24px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -26,6 +32,114 @@ body {
     overflow: hidden;
     height: 100vh;
     width: 100vw;
+    touch-action: none; /* 防止移动端触摸滚动干扰 */
+}
+
+/* 移动端适配 */
+@media (max-width: 768px) {
+    body {
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+    
+    /* 调整节点大小和位置 */
+    #graph-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+    }
+    
+    /* 移动端UI元素 */
+    .floating-node {
+        position: fixed;
+        z-index: 10;
+        will-change: transform;
+    }
+    
+    #ui-logo {
+        top: 10px;
+        left: 10px;
+        padding: 8px 16px;
+        font-size: 0.8rem;
+        letter-spacing: 4px;
+    }
+    
+    #ui-search {
+        top: 10px;
+        right: 10px;
+        width: calc(100% - 20px);
+        max-width: 280px;
+        padding: 8px 12px;
+    }
+    
+    #ui-search input {
+        font-size: 0.8rem;
+    }
+    
+    /* 调整阅读器 */
+    .reader-content {
+        width: 95%;
+        height: 90vh;
+        padding: 30px 20px;
+        overflow-y: auto;
+    }
+    
+    .markdown-body h1 {
+        font-size: 1.5rem;
+        margin-bottom: 1.2rem;
+    }
+    
+    .markdown-body h2 {
+        font-size: 1.1rem;
+        margin-top: 2rem;
+        margin-bottom: 0.8rem;
+    }
+    
+    .markdown-body p {
+        line-height: 1.7;
+        margin-bottom: 1.2rem;
+        font-size: 0.9rem;
+    }
+    
+    .markdown-body blockquote {
+        padding: 0.8rem 1rem;
+        margin: 1rem 0;
+        border-radius: 0 6px 6px 0;
+    }
+    
+    .markdown-body code {
+        font-size: 0.8em;
+    }
+    
+    .close-btn {
+        top: 15px;
+        right: 15px;
+        width: 30px;
+        height: 30px;
+        font-size: 1.2rem;
+    }
+    
+    /* Toast提示 */
+    .toast {
+        bottom: 30px;
+        padding: 8px 16px;
+        font-size: 0.7rem;
+        letter-spacing: 1px;
+    }
+    
+    /* 调整节点样式 */
+    .node {
+        font-size: var(--mobile-font-size);
+    }
+    
+    /* 加载文本 */
+    .loader {
+        font-size: 0.7rem;
+        letter-spacing: 2px;
+    }
 }
 
 /* ======================================== */
@@ -84,6 +198,12 @@ body {
     padding: 8px 16px;
     gap: 10px;
     width: 220px;
+    
+    /* 移动端覆盖样式 */
+    @media (max-width: 768px) {
+        width: calc(100% - 20px);
+        max-width: 280px;
+    }
 }
 
 #ui-search .icon {
@@ -140,6 +260,13 @@ body {
     border-radius: 16px;
     padding: 50px; overflow-y: auto; position: relative;
     transform: translateY(12px); transition: transform 0.5s ease;
+    
+    /* 移动端覆盖样式 */
+    @media (max-width: 768px) {
+        width: 95%;
+        height: 90vh;
+        padding: 30px 20px;
+    }
 }
 
 #article-reader.active .reader-content { transform: translateY(0); }
